@@ -99,7 +99,7 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- Weapon proxies
 -- ---------------------------------------------------------------------------------------------
-local rig = { mesh = nil, tickPhase = nil }
+local rig = { mesh = nil, meshes = {}, tickPhase = nil }
 local proxies = {} -- [hand] = SphereComponent
 
 -- The game's weapon meshes have bUseAttachParentBound set (their usual parent is the weapon's BoundsComponent), so
@@ -166,6 +166,12 @@ function M.getHandProxy(hand)
 	return uevrUtils.getValid(proxies[hand])
 end
 
+-- every mesh of the rig (arms, sleeves, gloves), the arms first; empty until the rig exists
+function M.getRigMeshes()
+	if not M.isIKMode() or rig.mesh == nil then return {} end
+	return rig.meshes
+end
+
 -- a rebuilt rig starts in the open pose until an input edge; re-assert the weapon grip / trigger poses
 local function refreshWeaponPoses()
 	for _, ms in ipairs({300, 1200}) do
@@ -183,6 +189,7 @@ ik.registerOnMeshCreatedCallback(function(meshList, rigInstance)
 		pcall(function() mesh:SetCastShadow(false) end)
 	end
 	rig.mesh = meshList ~= nil and meshList[1] or nil
+	rig.meshes = meshList or {}
 	rig.tickPhase = rigInstance ~= nil and rigInstance.tickPhase or "pre"
 	if rig.mesh == nil then return end
 	loadEndBones()
@@ -201,6 +208,7 @@ end)
 ik.registerOnDestroyCallback(function(rigInstance)
 	detachProxies()
 	rig.mesh = nil
+	rig.meshes = {}
 end)
 
 -- ---------------------------------------------------------------------------------------------
@@ -254,6 +262,7 @@ end)
 
 uevrUtils.registerPreLevelChangeCallback(function(level)
 	rig.mesh = nil
+	rig.meshes = {}
 	proxies = {} --their actor belongs to the old world
 end)
 

@@ -16,6 +16,10 @@ local physicalMelee = require('avowed/physical_melee')
 local noLunge = require('avowed/no_lunge')
 local ikArms = require('avowed/ik_arms')
 local inventoryGesture = require('avowed/inventory_gesture')
+local physicalThrow = require('avowed/physical_throw')
+local physicalBow = require('avowed/physical_bow')
+local radialWheel = require('avowed/radial_wheel')
+require('avowed/shield_straps')
 
 ui.init()
 montage.init(false) --true shows the Montage config panel (developer configuration); data/montage_parameters.json still applies
@@ -150,6 +154,18 @@ local configDefinition = {
 					},
 					expandArray(noLunge.getConfigurationWidgets),
 					expandArray(physicalMelee.getConfigurationWidgets),
+				{ widgetType = "end_rect", additionalSize = 12, rounding = 5 }, { widgetType = "unindent", width = 20 },
+				{ widgetType = "new_line" },
+				{ widgetType = "indent", width = 20 }, { widgetType = "text", label = "Throwables" }, { widgetType = "begin_rect", },
+					expandArray(physicalThrow.getConfigurationWidgets),
+				{ widgetType = "end_rect", additionalSize = 12, rounding = 5 }, { widgetType = "unindent", width = 20 },
+				{ widgetType = "new_line" },
+				{ widgetType = "indent", width = 20 }, { widgetType = "text", label = "Bow" }, { widgetType = "begin_rect", },
+					expandArray(physicalBow.getConfigurationWidgets),
+				{ widgetType = "end_rect", additionalSize = 12, rounding = 5 }, { widgetType = "unindent", width = 20 },
+				{ widgetType = "new_line" },
+				{ widgetType = "indent", width = 20 }, { widgetType = "text", label = "Radial Wheel" }, { widgetType = "begin_rect", },
+					expandArray(radialWheel.getConfigurationWidgets),
 				{ widgetType = "end_rect", additionalSize = 12, rounding = 5 }, { widgetType = "unindent", width = 20 },
 				{ widgetType = "new_line" },
 				{ widgetType = "indent", width = 20 }, { widgetType = "text", label = "Settings" }, { widgetType = "begin_rect", },
@@ -855,6 +871,8 @@ end
 physicalMelee.setStrikeCallback(function(strength, hand, steering)
     onMeleeSwipeDetected(strength, hand, steering)
 end)
+--a throw's swing is not a melee swing
+physicalMelee.setPausedCallback(physicalThrow.isBusy)
 
 --Polls swing classification directly so left/right/up/down are all known together, letting us
 --exclude upward swings from counting as a melee attack (left, right, and down all still count).
@@ -864,7 +882,7 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(engine, delta)
     for _, hand in ipairs({Handed.Right, Handed.Left}) do
         if meleeGestureActive[hand] then
             local left, right, up, down, punch, snatch, strength = gestures.getSwipeGestures(delta, hand)
-            if (left or right) and not up and not (hand == Handed.Right and physicalMelee.isActive()) then
+            if (left or right) and not up and not (hand == Handed.Right and (physicalMelee.isActive() or physicalThrow.isBusy())) then
                 onMeleeSwipeDetected(strength, hand)
             end
         end

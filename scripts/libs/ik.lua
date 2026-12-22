@@ -3712,9 +3712,56 @@ end
 setBoneRotationByName = uevrUtils.profiler:wrap("IK: setBoneRotationByName", setBoneRotationByName)
 
 --This function does the final hand and optional wrist rotation using the controller rotation and a user defined offset, endBoneRotation
+-- Rest-pose rotation that takes the hand's rotation to the wrist bone's, from the reference skeleton (rotator; cached
+-- per solver state and wrist bone). The wrist bone gets the hand's rotation composed with this offset, so it keeps its
+-- authored rest relation to the hand instead of copying the hand outright. Without it a wrist whose rest frame differs
+-- from the hand's is spun by that difference, twisting everything skinned to it or parented under it (OW2's right arm:
+-- r_hand_JNT rests ~130 deg about Z from r_wrist_JNT, which twisted the r_wristOffset_* cuff bones; the left arm's
+-- difference is ~15 deg). nil when the wrist is not an ancestor of the hand: the wrist then copies the hand rotation.
+local function getWristFromHandOffset(mesh, endBone, wristBone, state)
+	local key = type(wristBone) == "string" and wristBone or wristBone:to_string()
+	state.wristFromHandOffset = state.wristFromHandOffset or {}
+	local cached = state.wristFromHandOffset[key]
+	if cached ~= nil then return cached or nil end
+	local offset = false
+	pcall(function()
+		-- q = the hand's rotation in the wrist's frame: product of the reference local rotations from the wrist's
+		-- child down to the hand (UE: child CS = parent CS * child local)
+		local qx, qy, qz, qw = 0.0, 0.0, 0.0, 1.0
+		local bone = endBone
+		for _ = 1, 16 do
+			local name = bone:to_string()
+			if name == key then
+				offset = mathLib.rotatorFromQuat(-qx, -qy, -qz, qw) -- inverse of q
+				return
+			end
+			if name == "None" then return end
+			local r = mesh:GetRefPoseTransform(mesh:GetBoneIndex(bone)).Rotation
+			local rx, ry, rz, rw = r.X, r.Y, r.Z, r.W
+			qx, qy, qz, qw = rw * qx + rx * qw + ry * qz - rz * qy,
+			                 rw * qy - rx * qz + ry * qw + rz * qx,
+			                 rw * qz + rx * qy - ry * qx + rz * qw,
+			                 rw * qw - rx * qx - ry * qy - rz * qz
+			bone = mesh:GetParentBone(bone)
+		end
+	end)
+	state.wristFromHandOffset[key] = offset
+	return offset or nil
+end
+
+-- wrist CS/WS rotation from the hand's: hand * offset (ComposeRotators(A, B) = B * A)
+local function wristRotationFromHand(handRot, offset)
+	if offset == nil then return handRot end
+	return kismet_math_library:ComposeRotators(offset, handRot)
+end
+
 function Rig:rotateHandAndWrist(meshList, endBone, wristBone, endBoneRotation, controllerRotWS, controllerRotCS, compToWorld, state, smoothing, endBoneLockPitch, endBoneLockYaw, endBoneLockRoll)
 	local finalHandRotCS = nil
 	if state.meshDefaultRotation == nil then state.meshDefaultRotation = {} end
+	local wristOffset = nil
+	if wristBone ~= nil and wristBone ~= "" and meshList[1] ~= nil then
+		wristOffset = getWristFromHandOffset(meshList[1], endBone, wristBone, state)
+	end
 	if smoothing > 0 then
 		-- When the endbone and wrist bone are not rotated at all (this code commented out), the hand mesh still jitters
 		-- so although this helps its is not a complete fix for hand stability.
@@ -3750,31 +3797,36 @@ function Rig:rotateHandAndWrist(meshList, endBone, wristBone, endBoneRotation, c
 		local smoothedControllerRotCS = kismet_math_library:InverseTransformRotation(compToWorld, smoothedControllerRotWS)
 		finalHandRotCS = kismet_math_library:ComposeRotators(endBoneRotation, smoothedControllerRotCS)
 
+		-- Wrist (the hand's parent) before the hand: PoseableMesh stores bone-space transforms, so setting a parent
+		-- afterwards would drag the already-placed hand along by the parent's change.
+		if wristBone ~= nil and wristBone ~= "" then
+			local wristWorldRot = wristRotationFromHand(finalHandWorldRot, wristOffset)
+			for _, mesh in ipairs(meshList) do
+				if mesh ~= nil then
+					mesh:SetBoneRotationByName(wristBone, wristWorldRot, EBoneSpaces.WorldSpace)
+				end
+			end
+		end
 		for meshID, mesh in ipairs(meshList) do
 			if mesh ~= nil then
 				--mesh:SetBoneRotationByName(endBone, finalHandWorldRot, EBoneSpaces.WorldSpace)
 				setBoneRotationByName(mesh, meshID, endBone, finalHandRotCS, state, endBoneLockPitch, endBoneLockYaw, endBoneLockRoll)
 			end
 		end
+	else
+		finalHandRotCS = kismet_math_library:ComposeRotators(endBoneRotation, controllerRotCS)
+		-- wrist before the hand (see above)
 		if wristBone ~= nil and wristBone ~= "" then
+			local wristRotCS = wristRotationFromHand(finalHandRotCS, wristOffset)
 			for _, mesh in ipairs(meshList) do
 				if mesh ~= nil then
-					mesh:SetBoneRotationByName(wristBone, finalHandWorldRot, EBoneSpaces.WorldSpace)
+					mesh:SetBoneRotationByName(wristBone, wristRotCS, EBoneSpaces.ComponentSpace)
 				end
 			end
 		end
-	else
-		finalHandRotCS = kismet_math_library:ComposeRotators(endBoneRotation, controllerRotCS)
 		for meshID, mesh in ipairs(meshList) do
 			if mesh ~= nil then
 				setBoneRotationByName(mesh, meshID, endBone, finalHandRotCS, state, endBoneLockPitch, endBoneLockYaw, endBoneLockRoll)
-			end
-		end
-		if wristBone ~= nil and wristBone ~= "" then
-			for _, mesh in ipairs(meshList) do
-				if mesh ~= nil then
-					mesh:SetBoneRotationByName(wristBone, finalHandRotCS, EBoneSpaces.ComponentSpace)
-				end
 			end
 		end
 	end

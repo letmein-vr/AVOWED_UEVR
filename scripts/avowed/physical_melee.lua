@@ -104,6 +104,12 @@ function M.setEnabled(value)
 	settings.enabled = value == true
 end
 
+-- true from the callback pauses contact strikes (a throwable in the right hand, avowed/physical_throw.lua)
+local isPausedCallback = nil
+function M.setPausedCallback(func)
+	isPausedCallback = func
+end
+
 -- ---------------------------------------------------------------------------------------------
 -- Targets
 -- ---------------------------------------------------------------------------------------------
@@ -434,7 +440,7 @@ end
 local function tick(now)
 	updateSteer(now)
 	updatePendingStrike(now)
-	if not settings.enabled or not attachments.isActiveAttachmentMelee(Handed.Right) or uevrUtils.getValid(pawn) == nil then
+	if not settings.enabled or (isPausedCallback ~= nil and isPausedCallback()) or not attachments.isActiveAttachmentMelee(Handed.Right) or uevrUtils.getValid(pawn) == nil then
 		resetMotion()
 		return
 	end

@@ -28,7 +28,7 @@
         "snapAngle": 45,
         "useControllerRotationYaw": 3,
         "usePawnControlRotation": 3,
-        "useSnapTurn": true
+        "useSnapTurn": false
     },
     "_profileLabels": {
         "644b1f8b-eefd-4a6d-9ef4-d2b6838021a8": "Full Body",
