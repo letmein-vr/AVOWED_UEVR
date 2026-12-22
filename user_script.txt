@@ -8,3 +8,6 @@ r.postprocessing.disablematerials 1
 r.DetailMode 0
 r.TextureStreaming 1
 r.Streaming.LimitPoolSizeToVRAM 1
+sg.ShadingQuality 1
+sg.GlobalIlluminationQuality 1
+sg.ReflectionQuality 0

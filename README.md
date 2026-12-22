@@ -8,7 +8,9 @@ This profile is built on **jbusfield's original Avowed UEVR mod**, [jbusfield/AV
 
 ## IMPORTANT!
 
-- My custom UEVR build is required. It is attached to the [releases](https://github.com/letmein-vr/AVOWED_UEVR/releases) of this repo as `UEVR.zip`, next to the profile (`Avowed-Win64-Shipping.zip`). It includes the fixes needed for the latest Avowed patch.
+- **Easiest:** download `AvowedVR_Launcher.exe` from the [latest release](https://github.com/letmein-vr/AVOWED_UEVR/releases/latest). It installs the profile and the matching UEVR build, starts the game and injects VR for you (see [Installation](#installation)).
+- My custom UEVR build is required. The launcher includes it, and it is attached to every [release](https://github.com/letmein-vr/AVOWED_UEVR/releases) as `UEVR.zip`, next to the profile (`Avowed-Win64-Shipping.zip`).
+- **Version 1.1 needs the UEVR build from release 1.1 or newer.** It runs in plain Native Stereo with Native Stereo Fix off. With an older build, the right eye is mostly black.
 - The profile ships with its plugins (`plugins/`). Keep `luakey.dll`: the inventory gesture uses it.
 
 ## Features
@@ -50,6 +52,7 @@ This profile is built on **jbusfield's original Avowed UEVR mod**, [jbusfield/AV
 - **Ladders** handled in both first-person and full-body mode.
 - **Head-locked game UI,** with a clean black background during loading screens.
 - **Lumen toggle** for performance.
+- **Native Stereo without Native Fix.** Both eyes render correctly with Native Stereo Fix off, so it is no longer needed. The game's item outlines are not drawn in this mode; turn Native Stereo Fix back on in UEVR if you want them.
 
 ## Controls
 
@@ -67,6 +70,16 @@ Everything not listed uses the game's normal gamepad layout through UEVR's defau
 | Pause menu | Left menu button |
 
 ## Installation
+
+### With the Avowed VR Launcher (recommended)
+
+1. Download `AvowedVR_Launcher.exe` from the [latest release](https://github.com/letmein-vr/AVOWED_UEVR/releases/latest) and run it. It carries the profile and the UEVR build it needs.
+2. Pick your options: VR runtime, resolution and turning on the VR tab; hands, melee, shield, inventory gesture and reticule on the Gameplay tab.
+3. Press **LAUNCH**. The launcher installs or updates the profile, starts the game through Steam and injects UEVR after a short countdown (**Inject now** skips it).
+
+An existing profile is backed up first, and your Avowed Config settings are kept. The launcher checks GitHub for new releases and offers them with one click.
+
+### By hand
 
 1. Download `UEVR.zip` and `Avowed-Win64-Shipping.zip` from the [releases](https://github.com/letmein-vr/AVOWED_UEVR/releases).
 2. Extract `UEVR.zip` and use that UEVR to inject.

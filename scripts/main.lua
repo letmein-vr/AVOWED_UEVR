@@ -29,7 +29,7 @@ input.init()
 
 attachments.allowChildVisibilityHandling(false)
 
-local versionTxt = "v1.0.1"
+local versionTxt = "v1.1"
 local title = "Avowed First Person Mod " .. versionTxt
 local configDefinition = {
 	{
