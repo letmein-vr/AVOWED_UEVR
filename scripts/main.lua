@@ -20,6 +20,7 @@ local physicalThrow = require('avowed/physical_throw')
 local physicalBow = require('avowed/physical_bow')
 local radialWheel = require('avowed/radial_wheel')
 require('avowed/shield_straps')
+local vrTutorial = require('avowed/vr_tutorial')
 
 ui.init()
 montage.init(false) --true shows the Montage config panel (developer configuration); data/montage_parameters.json still applies
@@ -166,6 +167,10 @@ local configDefinition = {
 				{ widgetType = "new_line" },
 				{ widgetType = "indent", width = 20 }, { widgetType = "text", label = "Radial Wheel" }, { widgetType = "begin_rect", },
 					expandArray(radialWheel.getConfigurationWidgets),
+				{ widgetType = "end_rect", additionalSize = 12, rounding = 5 }, { widgetType = "unindent", width = 20 },
+				{ widgetType = "new_line" },
+				{ widgetType = "indent", width = 20 }, { widgetType = "text", label = "VR Tutorial" }, { widgetType = "begin_rect", },
+					expandArray(vrTutorial.getConfigurationWidgets),
 				{ widgetType = "end_rect", additionalSize = 12, rounding = 5 }, { widgetType = "unindent", width = 20 },
 				{ widgetType = "new_line" },
 				{ widgetType = "indent", width = 20 }, { widgetType = "text", label = "Settings" }, { widgetType = "begin_rect", },

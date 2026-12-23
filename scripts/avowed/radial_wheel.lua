@@ -151,6 +151,8 @@ local function isScreenOpen()
 	return false
 end
 
+M.isScreenOpen = isScreenOpen
+
 local function findParts(root)
 	local found, wanted = {}, { [BACKGROUND] = true, [PROMPTS] = true }
 	local function walk(widget, depth)
@@ -234,6 +236,7 @@ local closeOnRelease = false     -- this opening came from the held grip
 local reopen = false             -- pressed while the last wheel was still fading out
 local lastDir, lastIndex = nil, nil
 local selecting = false          -- the wheel is open and takes the stick
+function M.isOpen() return prepared or wheel ~= nil end
 local closeTapUntil, closeAskedAt, closeTries = 0, nil, 0
 
 -- at the grip press, before the game draws the wheel: hand position, panel and HUD

@@ -363,6 +363,7 @@ end
 -- Drawing
 -- ---------------------------------------------------------------------------------------------
 local draw = nil        -- the string is in the right hand
+function M.isDrawing() return draw ~= nil end
 local nearString = false
 local bowHeld = false
 local wantDraw = false  -- trigger pressed on the string: the next tick starts the draw

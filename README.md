@@ -51,6 +51,10 @@ This profile is built on **jbusfield's original Avowed UEVR mod**, [jbusfield/AV
 
 - **Inventory gesture.** Put your left hand on your left shoulder and squeeze the left grip to open the inventory, with a buzz to confirm. It's more reliable than long-pressing the menu button. Zone size and position are adjustable.
 
+### In-game VR tutorial
+
+- **Every VR feature, page by page.** An illustrated tutorial opens when you first get into gameplay. Bring your left controller up to your eyes and pull the left trigger to open or close it at any time; the game pauses while it is open. With a shield in your left hand it takes two quick pulls, because one pull is a block.
+
 ### Animations and scripted moments
 
 - **No camera fights.** Doors, levers, containers, ladders and similar animations no longer fight the VR camera.
@@ -81,6 +85,7 @@ Everything not listed uses the game's normal gamepad layout through UEVR's defau
 | Throwable | Hold right grip, swing and let go (B cancels) |
 | Ability wheel | Hold left grip; move the hand or left stick to highlight, A selects, let go to close |
 | Inventory | Left hand on left shoulder + left grip (or long-press the left menu button) |
+| VR tutorial (open / close) | Left controller at your eyes, pull the left trigger (twice to open with a shield) |
 | Pause menu | Left menu button |
 
 ## Installation
@@ -88,7 +93,7 @@ Everything not listed uses the game's normal gamepad layout through UEVR's defau
 ### With the Avowed VR Launcher (recommended)
 
 1. Download `AvowedVR_Launcher.exe` from the [latest release](https://github.com/letmein-vr/AVOWED_UEVR/releases/latest) and run it. It carries the profile and the UEVR build it needs.
-2. Pick your options: VR runtime, resolution and turning on the VR tab; hands, melee, bow, throwables, ability wheel, shield, inventory gesture and reticule on the Gameplay tab.
+2. Pick your options: VR runtime, resolution and turning on the VR tab; hands, melee, bow, throwables, ability wheel, shield, inventory gesture, reticule and tutorial on the Gameplay tab.
 3. Press **LAUNCH**. The launcher installs or updates the profile, starts the game through Steam and injects UEVR after a short countdown (**Inject now** skips it).
 
 An existing profile is backed up first, and your Avowed Config settings are kept. The launcher checks GitHub for new releases and offers them with one click.
@@ -109,6 +114,7 @@ Everything you need day to day is in the **Avowed Config** panel in the UEVR ove
 - **Shield Block** – gesture on/off, block distance, shield size while blocking.
 - **Melee** – melee mode, strong-attack threshold, speed ceiling and hold time, attack speed and lunge per mode, and all physical melee settings.
 - **Throwables / Bow / Radial Wheel** – turn each one on or off, and tune swing strength, pull length, arrow reload speed, and the wheel's size and place.
+- **VR Tutorial** – show it now, show it when gameplay starts, the open gesture, pause while open, page size, show it again.
 - **Settings** – Lumen.
 
 The developer panels (Attachments, Montages, IK rig) are hidden for release. To tune weapon offsets, animation rules or the IK rig, turn them back on:
@@ -126,6 +132,7 @@ Built on jbusfield's Avowed mod and his shared uevrlib Lua framework (`scripts/l
 - `physical_bow.lua` – drawing the bow by hand, the arrow's path and the landing point reticule. The hand pose on the string is in `data/physical_bow_hand.json`.
 - `physical_throw.lua` – throwables in the hand, and throwing them with a swing.
 - `radial_wheel.lua` – the ability wheel at the left hand. It uses the hand panels (UI_Panels) of my UEVR build.
+- `vr_tutorial.lua` – the VR tutorial: its gesture and when it may open. The pages are in `data/tutorial/`.
 - `shield_straps.lua` – the leather grips on the back of the shield.
 - `no_lunge.lua` – removes the dash toward the target from attacks.
 - `inventory_gesture.lua` – the shoulder gesture. It sends the I key through `luakey.dll`.
