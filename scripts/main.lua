@@ -15,6 +15,7 @@ local gestures = require('libs/gestures')
 local physicalMelee = require('avowed/physical_melee')
 local noLunge = require('avowed/no_lunge')
 local ikArms = require('avowed/ik_arms')
+local ikBody = require('avowed/ik_body')
 local inventoryGesture = require('avowed/inventory_gesture')
 local physicalThrow = require('avowed/physical_throw')
 local physicalBow = require('avowed/physical_bow')
@@ -71,6 +72,7 @@ local configDefinition = {
 					initialValue = true
 				},
 				expandArray(ikArms.getConfigurationWidgets),
+				expandArray(ikBody.getConfigurationWidgets),
 				expandArray(inventoryGesture.getConfigurationWidgets),
 			{ widgetType = "end_rect", additionalSize = 12, rounding = 5 }, { widgetType = "unindent", width = 20 },
 			{ widgetType = "new_line" },
@@ -902,9 +904,13 @@ end)
 
 uevrUtils.registerOnPreInputGetStateCallback(function(retval, user_index, state)
 
+    --the ability wheel sits at the left hand, so companion abilities and attacks are aimed with the right one.
+    --the left grip opens and closes the wheel (radial_wheel.lua sends taps of it)
+    local isWheelAim = radialWheel.isOpen() or uevrUtils.isButtonPressed(state, XINPUT_GAMEPAD_LEFT_SHOULDER)
+
     if uevrUtils.isButtonPressed(state,XINPUT_GAMEPAD_X) then
         setDefaultTargeting(Handed.RIGHT)
-    elseif state.Gamepad.bRightTrigger > 0 and status["currentWeaponLeft"] ~= nil and string.find(status["currentWeaponLeft"]:get_full_name(), "2H_Bow") then
+    elseif not isWheelAim and state.Gamepad.bRightTrigger > 0 and status["currentWeaponLeft"] ~= nil and string.find(status["currentWeaponLeft"]:get_full_name(), "2H_Bow") then
         setDefaultTargeting(Handed.Left)
     else
         --used to stop left hand from targettting when blocking
@@ -928,9 +934,9 @@ uevrUtils.registerOnPreInputGetStateCallback(function(retval, user_index, state)
             end
         end
 
-        if state.Gamepad.bRightTrigger > 0 or uevrUtils.isButtonPressed(state, XINPUT_GAMEPAD_RIGHT_SHOULDER) then
+        if isWheelAim or state.Gamepad.bRightTrigger > 0 or uevrUtils.isButtonPressed(state, XINPUT_GAMEPAD_RIGHT_SHOULDER) then
             setDefaultTargeting(Handed.Right)
-        elseif status["leftHandIsBlocking"] ~= true and state.Gamepad.bLeftTrigger > 0 or uevrUtils.isButtonPressed(state, XINPUT_GAMEPAD_LEFT_SHOULDER) then
+        elseif status["leftHandIsBlocking"] ~= true and state.Gamepad.bLeftTrigger > 0 then
             setDefaultTargeting(Handed.Left)
         end
     end

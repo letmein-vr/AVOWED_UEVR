@@ -172,6 +172,11 @@ function M.getRigMeshes()
 	return rig.meshes
 end
 
+-- "pre" or "post" engine tick: where the rig is solved
+function M.getTickPhase()
+	return rig.tickPhase or "pre"
+end
+
 -- a rebuilt rig starts in the open pose until an input edge; re-assert the weapon grip / trigger poses
 local function refreshWeaponPoses()
 	for _, ms in ipairs({300, 1200}) do

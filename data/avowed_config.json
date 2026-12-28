@@ -11,6 +11,9 @@
         -3.0
     ],
     "ig_radius": 18.0,
+    "ikb_body_forward": -10.0,
+    "ikb_body_up": 0.0,
+    "ikb_enabled": false,
     "melee_attack_speed": 7.504,
     "melee_mode": 2,
     "melee_no_lunge": true,

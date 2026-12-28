@@ -1,6 +1,6 @@
 # Avowed – UEVR VR Profile
 
-A full motion-controller VR conversion of Avowed for UEVR. It has visible hands or full IK arms, weapons and shields held in your hands, and two melee styles: swing to attack, or physical melee where your weapon has to actually hit. You draw the bow by hand and throw grenades with a real swing. It also adds shield blocking by raising your shield, the ability wheel at your left hand, a shoulder gesture for the inventory, and roomscale movement.
+A full motion-controller VR conversion of Avowed for UEVR. It has visible hands or full IK arms with your own body and legs, weapons and shields held in your hands, and two melee styles: swing to attack, or physical melee where your weapon has to actually hit. You draw the bow by hand and throw grenades with a real swing. It also adds shield blocking by raising your shield, the ability wheel at your left hand, a shoulder gesture for the inventory, and roomscale movement.
 
 This profile is built on **jbusfield's original Avowed UEVR mod**, [jbusfield/AV_UEVR](https://github.com/jbusfield/AV_UEVR), and his uevrlib framework. Special thanks to praydog, jbusfield, markmon and joeyhodge!
 
@@ -10,7 +10,7 @@ This profile is built on **jbusfield's original Avowed UEVR mod**, [jbusfield/AV
 
 - **Easiest:** download `AvowedVR_Launcher.exe` from the [latest release](https://github.com/letmein-vr/AVOWED_UEVR/releases/latest). It installs the profile and the matching UEVR build, starts the game and injects VR for you (see [Installation](#installation)).
 - My custom UEVR build is required. The launcher includes it, and it is attached to every [release](https://github.com/letmein-vr/AVOWED_UEVR/releases) as `UEVR.zip`, next to the profile (`Avowed-Win64-Shipping.zip`).
-- **Version 1.1 needs the UEVR build from release 1.1 or newer.** It runs in plain Native Stereo with Native Stereo Fix off. With an older build, the right eye is mostly black.
+- **Use the UEVR build from the latest release.** The profile runs in plain Native Stereo with Native Stereo Fix off; with a build from before release 1.1, the right eye is mostly black. Release 1.3.1 comes with a newer build that also looks better in Alternate Frame Warp.
 - The profile ships with its plugins (`plugins/`). Keep `luakey.dll`: the inventory gesture uses it.
 
 ## Features
@@ -19,6 +19,7 @@ This profile is built on **jbusfield's original Avowed UEVR mod**, [jbusfield/AV
 
 - **Two hand modes.** Pick **Hands** (VR hands made from your character's own gloves and sleeves) or **IK Arms** (full arms from your shoulders to the controllers, elbows solved in between). Switch live under **Options → Hands Mode** in the Avowed Config panel.
 - **Your outfit, your hands.** The hands and arms are copies of what your character is wearing. Changing gloves or chest armour rebuilds them automatically.
+- **Your body and legs (IK Arms).** Look down and see your character's own outfit, chest, hips and legs. The legs follow the game's animation, while the chest stays upright under your head. Off by default: switch on **Show My Body And Legs** under **Options**. **Body Forward / Back** and **Chest Height** fit it to you.
 - **Hand poses.** Fingers follow your trigger and grip, with grip poses for each weapon type.
 - **Weapons locked to your hands.** In both modes, weapons and shields sit firmly in the hand. With IK arms they ride the IK hand with no lag.
 - **Hidden when they should be.** Hands and arms hide while swimming, climbing ladders and during scripted animations.
@@ -46,6 +47,7 @@ This profile is built on **jbusfield's original Avowed UEVR mod**, [jbusfield/AV
 ### Ability wheel
 
 - **The wheel at your left hand.** Hold the left grip to open the game's ability and item wheel at your hand, and let go to close it. Move the hand or push the left stick to highlight, and press A to select or open the next page.
+- **Aim with your right hand.** While the wheel is open, companion abilities and attack orders go where your right controller points.
 
 ### Gestures
 
@@ -93,7 +95,7 @@ Everything not listed uses the game's normal gamepad layout through UEVR's defau
 ### With the Avowed VR Launcher (recommended)
 
 1. Download `AvowedVR_Launcher.exe` from the [latest release](https://github.com/letmein-vr/AVOWED_UEVR/releases/latest) and run it. It carries the profile and the UEVR build it needs.
-2. Pick your options: VR runtime, resolution and turning on the VR tab; hands, melee, bow, throwables, ability wheel, shield, inventory gesture, reticule and tutorial on the Gameplay tab.
+2. Pick your options: VR runtime, resolution and turning on the VR tab; hands, body and legs, melee, bow, throwables, ability wheel, shield, inventory gesture, reticule and tutorial on the Gameplay tab.
 3. Press **LAUNCH**. The launcher installs or updates the profile, starts the game through Steam and injects UEVR after a short countdown (**Inject now** skips it).
 
 An existing profile is backed up first, and your Avowed Config settings are kept. The launcher checks GitHub for new releases and offers them with one click.
@@ -110,7 +112,7 @@ An existing profile is backed up first, and your Avowed Config settings are kept
 Everything you need day to day is in the **Avowed Config** panel in the UEVR overlay:
 
 - **Input / UI / Reticule** – turning, UI placement, reticule size, distance and brightness.
-- **Options** – Full Body Mode, Hands Mode (Hands / IK Arms), inventory gesture.
+- **Options** – Full Body Mode, Hands Mode (Hands / IK Arms), body and legs, inventory gesture.
 - **Shield Block** – gesture on/off, block distance, shield size while blocking.
 - **Melee** – melee mode, strong-attack threshold, speed ceiling and hold time, attack speed and lunge per mode, and all physical melee settings.
 - **Throwables / Bow / Radial Wheel** – turn each one on or off, and tune swing strength, pull length, arrow reload speed, and the wheel's size and place.
@@ -129,6 +131,7 @@ Built on jbusfield's Avowed mod and his shared uevrlib Lua framework (`scripts/l
 
 - `physical_melee.lua` – contact detection, and steering the game's own melee hit at the touched point.
 - `ik_arms.lua` – the IK arms mode, and weapon anchors placed on the IK hands right after each solve.
+- `ik_body.lua` – the body and legs of the IK arms mode: copies of your outfit that follow the game's animation, put upright under the headset.
 - `physical_bow.lua` – drawing the bow by hand, the arrow's path and the landing point reticule. The hand pose on the string is in `data/physical_bow_hand.json`.
 - `physical_throw.lua` – throwables in the hand, and throwing them with a swing.
 - `radial_wheel.lua` – the ability wheel at the left hand. It uses the hand panels (UI_Panels) of my UEVR build.
