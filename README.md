@@ -57,6 +57,12 @@ This profile is built on **jbusfield's original Avowed UEVR mod**, [jbusfield/AV
 
 - **Every VR feature, page by page.** An illustrated tutorial opens when you first get into gameplay. Bring your left controller up to your eyes and pull the left trigger to open or close it at any time; the game pauses while it is open. With a shield in your left hand it takes two quick pulls, because one pull is a block.
 
+### Conversations
+
+- **NPCs look at you.** In conversations, NPCs and companions look at your headset instead of past your shoulder, also when you lean or move.
+- **No more cuts to your own character.** The game likes to film your character while you pick an answer. The view now stays on the person you are talking to.
+- Both are on by default and can be switched off under **Options**.
+
 ### Animations and scripted moments
 
 - **No camera fights.** Doors, levers, containers, ladders and similar animations no longer fight the VR camera.
@@ -95,7 +101,7 @@ Everything not listed uses the game's normal gamepad layout through UEVR's defau
 ### With the Avowed VR Launcher (recommended)
 
 1. Download `AvowedVR_Launcher.exe` from the [latest release](https://github.com/letmein-vr/AVOWED_UEVR/releases/latest) and run it. It carries the profile and the UEVR build it needs.
-2. Pick your options: VR runtime, resolution and turning on the VR tab; hands, body and legs, melee, bow, throwables, ability wheel, shield, inventory gesture, reticule and tutorial on the Gameplay tab.
+2. Pick your options: VR runtime, resolution and turning on the VR tab; hands, body and legs, melee, bow, throwables, ability wheel, shield, inventory gesture, conversations, reticule and tutorial on the Gameplay tab.
 3. Press **LAUNCH**. The launcher installs or updates the profile, starts the game through Steam and injects UEVR after a short countdown (**Inject now** skips it).
 
 An existing profile is backed up first, and your Avowed Config settings are kept. The launcher checks GitHub for new releases and offers them with one click.
@@ -112,7 +118,7 @@ An existing profile is backed up first, and your Avowed Config settings are kept
 Everything you need day to day is in the **Avowed Config** panel in the UEVR overlay:
 
 - **Input / UI / Reticule** – turning, UI placement, reticule size, distance and brightness.
-- **Options** – Full Body Mode, Hands Mode (Hands / IK Arms), body and legs, inventory gesture.
+- **Options** – Full Body Mode, Hands Mode (Hands / IK Arms), body and legs, inventory gesture, conversations.
 - **Shield Block** – gesture on/off, block distance, shield size while blocking.
 - **Melee** – melee mode, strong-attack threshold, speed ceiling and hold time, attack speed and lunge per mode, and all physical melee settings.
 - **Throwables / Bow / Radial Wheel** – turn each one on or off, and tune swing strength, pull length, arrow reload speed, and the wheel's size and place.
@@ -137,6 +143,7 @@ Built on jbusfield's Avowed mod and his shared uevrlib Lua framework (`scripts/l
 - `radial_wheel.lua` – the ability wheel at the left hand. It uses the hand panels (UI_Panels) of my UEVR build.
 - `vr_tutorial.lua` – the VR tutorial: its gesture and when it may open. The pages are in `data/tutorial/`.
 - `shield_straps.lua` – the leather grips on the back of the shield.
+- `npc_gaze.lua` – conversations: NPCs look at the headset, and the cameras that film your character stay on the NPC.
 - `no_lunge.lua` – removes the dash toward the target from attacks.
 - `inventory_gesture.lua` – the shoulder gesture. It sends the I key through `luakey.dll`.
 

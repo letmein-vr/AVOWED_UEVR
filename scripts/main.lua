@@ -21,6 +21,7 @@ local physicalThrow = require('avowed/physical_throw')
 local physicalBow = require('avowed/physical_bow')
 local radialWheel = require('avowed/radial_wheel')
 require('avowed/shield_straps')
+local npcGaze = require('avowed/npc_gaze')
 local vrTutorial = require('avowed/vr_tutorial')
 
 ui.init()
@@ -74,6 +75,7 @@ local configDefinition = {
 				expandArray(ikArms.getConfigurationWidgets),
 				expandArray(ikBody.getConfigurationWidgets),
 				expandArray(inventoryGesture.getConfigurationWidgets),
+				expandArray(npcGaze.getConfigurationWidgets),
 			{ widgetType = "end_rect", additionalSize = 12, rounding = 5 }, { widgetType = "unindent", width = 20 },
 			{ widgetType = "new_line" },
 			{ widgetType = "indent", width = 20 }, { widgetType = "text", label = "Shield Block" }, { widgetType = "begin_rect", },

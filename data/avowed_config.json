@@ -24,6 +24,8 @@
     "melee_swing_attack_speed": 10.0,
     "melee_swing_no_lunge": false,
     "pb_align": true,
+    "ng_enabled": true,
+    "ng_stay_on_npc": true,
     "pb_away": true,
     "pb_debug": false,
     "pb_enabled": true,
