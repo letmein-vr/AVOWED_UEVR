@@ -28,6 +28,7 @@ local M = {}
 local INPUT_PRIORITY = 8         -- after the inventory gesture (10), which may take the grip press; ahead of main.lua (5)
 local WHEEL_CLASS = "Class /Script/Alabama.AbilityRadial"
 local HUD_CLASS = "WidgetBlueprintGeneratedClass /Game/UI/Screens/PlayerHUD/WBP_InGameHUDWindow.WBP_InGameHUDWindow_C"
+local OVERLAY_CLASS = "WidgetBlueprintGeneratedClass /Game/UI/Screens/Overlay/BPW_Window_Overlay.BPW_Window_Overlay_C"
 local BACKGROUND, PROMPTS = "HorizontalBox_1", "Overlay_Inputs"
 local PANEL_W, PANEL_H = 1090, 930 -- slate units around the screen's centre
 local ATLAS_MAX_PX = 1000
@@ -175,27 +176,48 @@ local function hideParts()
 	end
 end
 
--- the HUD would cross the panel's edge
-local hud = nil
-local hiddenHud = nil -- { widget, opacity }
-local function hideHud()
-	if hiddenHud ~= nil then return end
-	if uevrUtils.getValid(hud) == nil then
-		local class = uevrUtils.get_class(HUD_CLASS)
-		local list = class ~= nil and UEVR_UObjectHook.get_objects_by_class(class, false) or {}
-		hud = list[1] or (uevrUtils.find_all_instances(HUD_CLASS, false) or {})[1]
-		if uevrUtils.getValid(hud) == nil then hud = nil log("no HUD found") return end
+-- What would cross the panel's edge while the wheel is open: the HUD, and the quest tracker, which is not part of it but of
+-- the overlay window (several objectives kept the wheel on the flat UI, found live 2026-12-29 by hiding one after the other)
+local roots = {}                -- class name -> the window on screen
+local hiddenWidgets = {}        -- { widget, visibility }
+local function findRoot(className, search)
+	if uevrUtils.getValid(roots[className]) ~= nil then return roots[className] end
+	roots[className] = nil
+	if not search then return nil end
+	-- true = not from the library's cache: every level / save load frees these classes and loads them at a new address
+	local class = uevrUtils.get_class(className, true)
+	local list = class ~= nil and UEVR_UObjectHook.get_objects_by_class(class, false) or {}
+	local root = list[1] or (uevrUtils.find_all_instances(className, false) or {})[1]
+	if uevrUtils.getValid(root) == nil then log("not found: " .. className) return nil end
+	roots[className] = root
+	return root
+end
+local function hideWidget(widget)
+	if uevrUtils.getValid(widget) == nil then return end
+	local visibility = widget:GetVisibility()
+	if visibility == HIDDEN or visibility == COLLAPSED then return end
+	local address, entry = widget:get_address(), nil
+	for _, h in ipairs(hiddenWidgets) do if h.address == address then entry = h end end
+	if entry == nil then
+		entry = { widget = widget, address = address }
+		table.insert(hiddenWidgets, entry)
 	end
-	local opacity = hud:GetRenderOpacity()
-	if opacity > 0.001 then
-		hiddenHud = { widget = hud, opacity = opacity }
-		hud:SetRenderOpacity(0)
-	end
+	entry.visibility = visibility
+	widget:SetVisibility(HIDDEN)
+end
+-- at the grip press (search) and every tick of the open wheel: the game may show them again meanwhile
+local function hideHud(search)
+	hideWidget(findRoot(HUD_CLASS, search))
+	local overlay = findRoot(OVERLAY_CLASS, search)
+	if overlay ~= nil then hideWidget(overlay.WBP_QuestTracker) end
 end
 local function showHud()
-	local h = hiddenHud
-	hiddenHud = nil
-	if h ~= nil and uevrUtils.getValid(h.widget) ~= nil then h.widget:SetRenderOpacity(h.opacity) end
+	local list = hiddenWidgets
+	hiddenWidgets = {}
+	for _, h in ipairs(list) do
+		-- only when it is still our HIDDEN: the game may have collapsed it itself
+		if uevrUtils.getValid(h.widget) ~= nil and h.widget:GetVisibility() == HIDDEN then h.widget:SetVisibility(h.visibility) end
+	end
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -246,7 +268,7 @@ local function prepare()
 	lastDir = nil
 	guard("takeAnchor", takeAnchor)
 	guard("computeLayout", computeLayout)
-	guard("hideHud", hideHud)
+	guard("hideHud", hideHud, true)
 	guard("placePanel", placePanel)
 end
 
@@ -326,6 +348,7 @@ uevrUtils.registerPreEngineTickCallback(function()
 			end
 		end
 		hideParts()
+		hideHud(false)
 		placePanel()
 		local index = wheel.CurrentHighlightedListEntry
 		if index ~= lastIndex then
@@ -370,8 +393,8 @@ uevrUtils.registerOnPreInputGetStateCallback(function(retval, user_index, state)
 end, INPUT_PRIORITY)
 
 uevrUtils.registerPreLevelChangeCallback(function()
-	hud, hiddenHud = nil, nil -- they belong to the old world
 	finish("level change")
+	roots, hiddenWidgets = {}, {} -- they belong to the old world
 end)
 
 uevr.params.sdk.callbacks.on_script_reset(function()
